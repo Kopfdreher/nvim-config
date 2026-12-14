@@ -83,6 +83,7 @@ return {
         },
       },
       formatters_by_ft = {
+        go = { 'goimports', 'gofmt' },
         lua = { 'stylua' },
         cpp = { 'clang-format' },
         javascript = { 'oxfmt', 'prettier_default', stop_after_first = true },
