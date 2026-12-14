@@ -1,6 +1,6 @@
 -- Manual formatting only (<leader>f).
--- JS/TS: project ESLint fixes (if any), then project Oxlint, then Prettier.
--- ESLint is not a style formatter here, so it must not stop the chain.
+-- JS/TS: project ESLint if present, otherwise project Oxlint, otherwise Prettier.
+-- Prettier must not run after a project linter or it overwrites those rules.
 
 local eslint_script = [=[
 const { spawnSync } = require('child_process')
@@ -49,6 +49,7 @@ return {
     cmd = { 'ConformInfo' },
     keys = {
       { '<leader>f', function() require('conform').format { async = true, lsp_format = 'fallback' } end, mode = { 'n', 'v' }, desc = '[F]ormat buffer' },
+      { '<leader>l', function() require('conform').format { async = true, formatters = { 'oxlint', 'eslint_fix' }, stop_after_first = true } end, mode = { 'n', 'v' }, desc = '[L]int fix buffer' },
     },
     opts = {
       notify_on_error = true,
@@ -65,6 +66,11 @@ return {
             return { '-e', eslint_script, find_bin(ctx, 'eslint'), ctx.filename ~= '' and ctx.filename or 'stdin.js' }
           end,
         },
+        oxfmt = {
+          condition = function(_, ctx)
+            return find_bin(ctx, 'oxfmt') ~= nil
+          end,
+        },
         oxlint = {
           condition = function(_, ctx)
             return find_bin(ctx, 'oxlint') ~= nil
@@ -79,14 +85,16 @@ return {
       formatters_by_ft = {
         lua = { 'stylua' },
         cpp = { 'clang-format' },
-        javascript = { 'eslint_fix', 'oxlint', 'prettier_default' },
-        typescript = { 'eslint_fix', 'oxlint', 'prettier_default' },
-        javascriptreact = { 'eslint_fix', 'oxlint', 'prettier_default' },
-        typescriptreact = { 'eslint_fix', 'oxlint', 'prettier_default' },
+        javascript = { 'oxfmt', 'prettier_default', stop_after_first = true },
+        typescript = { 'oxfmt', 'prettier_default', stop_after_first = true },
+        javascriptreact = { 'oxfmt', 'prettier_default', stop_after_first = true },
+        typescriptreact = { 'oxfmt', 'prettier_default', stop_after_first = true },
         json = { 'prettierd', 'prettier', stop_after_first = true },
         yaml = { 'prettierd', 'prettier', stop_after_first = true },
         html = { 'prettierd', 'prettier', stop_after_first = true },
         css = { 'prettierd', 'prettier', stop_after_first = true },
+        mdx = { 'prettierd', 'prettier', stop_after_first = true },
+        markdown = { 'prettierd', 'prettier', stop_after_first = true },
       },
     },
   },

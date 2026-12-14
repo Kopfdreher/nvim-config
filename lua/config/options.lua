@@ -49,7 +49,7 @@ if vim.uv.fs_stat(mason_bin) and not string.find(vim.env.PATH, mason_bin, 1, tru
 end
 
 vim.filetype.add {
-  extension = { tpp = 'cpp', hpp = 'cpp' },
+  extension = { tpp = 'cpp', hpp = 'cpp', mdx = 'mdx' },
 }
 
 -- Signs and underline only. The message is <leader>d.

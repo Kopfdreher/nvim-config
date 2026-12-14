@@ -2,8 +2,10 @@
 return {
   'MeanderingProgrammer/render-markdown.nvim',
   dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-lua/plenary.nvim' },
-  ft = 'markdown', -- Only load for markdown files
+  ft = { 'markdown', 'mdx' },
   config = function()
-    require('render-markdown').setup()
+    require('render-markdown').setup {
+      file_types = { 'markdown', 'mdx' },
+    }
   end,
 }
